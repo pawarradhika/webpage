@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --color-navy-950: #051026;
+  --color-navy-900: #071734;
+  --color-navy-800: #0c224a;
+  --color-navy-700: #133166;
+  --color-brand-500: #1d75ff;
+  --color-brand-600: #135de0;
+  --color-sky-accent: #38bdf8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.hero-navy-gradient {
+  background: linear-gradient(115deg, #051128 0%, #081c40 52%, #0e2d63 100%);
+}
+
+.card-soft-shadow {
+  box-shadow: 0 10px 30px -10px rgba(7, 23, 52, 0.08);
+}
+
+.accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
