@@ -27,22 +27,18 @@ import {
   fetchCollegeById,
 } from '../services/collegeService';
 import { extractErrorMessage } from '../services/api';
-
-const PREDICTOR_EXTERNAL_URL = 'https://two027-predictor-1.onrender.com/';
+import { PREDICTOR_EXTERNAL_URL } from '../data/predictorConfig';
 
 function sanitizePhoneInput(value) {
   return String(value || '').replace(/\D/g, '').slice(0, 10);
 }
 
 function openExternalPredictor() {
-  const opened = window.open(PREDICTOR_EXTERNAL_URL, '_blank', 'noopener,noreferrer');
-  if (!opened) {
-    window.location.assign(PREDICTOR_EXTERNAL_URL);
-  }
+  window.location.assign(PREDICTOR_EXTERNAL_URL);
 }
 
 export default function CollegePredictor() {
-  const { user, isAuthenticated, login, register } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   // Inline workspace auth card state
   const [authMode, setAuthMode] = useState('login');
@@ -85,61 +81,38 @@ export default function CollegePredictor() {
     loadAuthenticatedState();
   }, [isAuthenticated]);
 
-  const handleHeroAuthSubmit = async (e) => {
+  const handleHeroAuthSubmit = (e) => {
     e.preventDefault();
-    setAuthLoading(true);
-    try {
-      if (authMode === 'login') {
-        await login({
-          email: authForm.email,
-          password: authForm.password,
-        });
-        toast.success('Signed in! Opening College Predictor...');
-        openExternalPredictor();
-      } else {
-        if (!authForm.name.trim()) {
-          toast.error('Please enter your full name.');
-          setAuthLoading(false);
-          return;
-        }
-        if (!/^\d{10}$/.test(authForm.phone)) {
-          toast.error('Please enter a valid 10-digit mobile number.');
-          setAuthLoading(false);
-          return;
-        }
-        const numericPercentile = Number(authForm.percentile);
-        if (
-          authForm.percentile === '' ||
-          Number.isNaN(numericPercentile) ||
-          numericPercentile < 0 ||
-          numericPercentile > 100
-        ) {
-          toast.error('Please enter a valid CET percentile between 0 and 100.');
-          setAuthLoading(false);
-          return;
-        }
-
-        if (authForm.password.length < 6 || authForm.password.length > 10) {
-          toast.error('Password must be between 6 and 10 characters.');
-          setAuthLoading(false);
-          return;
-        }
-
-        await register({
-          name: authForm.name.trim(),
-          email: authForm.email,
-          phone: authForm.phone,
-          percentile: numericPercentile,
-          password: authForm.password,
-        });
-        toast.success('Account created! Opening College Predictor...');
-        openExternalPredictor();
+    const numericPercentile = Number(authForm.percentile);
+    if (authMode === 'register') {
+      if (!authForm.name.trim()) {
+        toast.error('Please enter your full name.');
+        return;
       }
-    } catch (err) {
-      toast.error(extractErrorMessage(err));
-    } finally {
-      setAuthLoading(false);
+      if (!/^\d{10}$/.test(authForm.phone)) {
+        toast.error('Please enter a valid 10-digit mobile number.');
+        return;
+      }
+      if (
+        authForm.percentile === '' ||
+        Number.isNaN(numericPercentile) ||
+        numericPercentile < 0 ||
+        numericPercentile > 100
+      ) {
+        toast.error('Please enter a valid CET percentile between 0 and 100.');
+        return;
+      }
+      if (authForm.password.length < 6 || authForm.password.length > 10) {
+        toast.error('Password must be between 6 and 10 characters.');
+        return;
+      }
+    } else if (!authForm.email.trim() || !authForm.password) {
+      toast.error('Please enter your email or mobile number and password.');
+      return;
     }
+
+    setAuthLoading(true);
+    openExternalPredictor();
   };
 
   const shortlistedIds = new Set(shortlists.map((s) => s.collegeId));
@@ -290,8 +263,6 @@ export default function CollegePredictor() {
               </p>
               <a
                 href={PREDICTOR_EXTERNAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d75ff] px-8 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition hover:bg-blue-700"
               >
                 <Sparkles className="h-4 w-4" />
@@ -304,10 +275,10 @@ export default function CollegePredictor() {
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div>
                   <h2 className="text-xl font-extrabold text-[#071734]">
-                    {authMode === 'login' ? 'Sign In to Access Predictor' : 'Create Student Account'}
+                    {authMode === 'login' ? 'Enter Details to Continue' : 'Enter Student Details'}
                   </h2>
                   <p className="mt-1 text-xs text-slate-500">
-                    Sign in to open the NextOrbit College Predictor.
+                    Your details are not saved or sent. The predictor will open directly.
                   </p>
                 </div>
                 <button
@@ -315,7 +286,7 @@ export default function CollegePredictor() {
                   onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
                   className="shrink-0 text-xs font-semibold text-blue-600 hover:underline"
                 >
-                  {authMode === 'login' ? 'New here? Register' : 'Already registered? Sign In'}
+                  {authMode === 'login' ? 'Use full student details' : 'Use quick form'}
                 </button>
               </div>
 
@@ -395,7 +366,7 @@ export default function CollegePredictor() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Password *
+                    {authMode === 'login' ? 'Password *' : 'Password (not saved) *'}
                   </label>
                   <input
                     type="password"
@@ -418,7 +389,7 @@ export default function CollegePredictor() {
                 >
                   {authLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                   <LogIn className="h-4 w-4" />
-                  {authMode === 'login' ? 'Sign In & Open Predictor' : 'Register & Open Predictor'}
+                  Continue to Predictor
                 </button>
               </form>
 

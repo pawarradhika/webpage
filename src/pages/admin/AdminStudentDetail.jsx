@@ -109,8 +109,14 @@ export default function AdminStudentDetail() {
                   <label className="mb-1 block font-semibold text-slate-700">Phone</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    pattern="\d{10}"
+                    title="Enter a valid 10-digit mobile number"
                     value={form.phone}
-                    onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))
+                    }
                     className="w-full rounded-xl border border-slate-200 px-3 py-2"
                   />
                 </div>

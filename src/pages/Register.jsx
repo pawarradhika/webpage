@@ -1,10 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Loader2, UserPlus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { useAuth } from '../context/AuthContext';
-import { extractErrorMessage } from '../services/api';
-import BackendNoticeBanner from '../components/BackendNoticeBanner';
+import { PREDICTOR_EXTERNAL_URL } from '../data/predictorConfig';
 
 function sanitizePhoneInput(value) {
   return String(value || '').replace(/\D/g, '').slice(0, 10);
@@ -37,24 +34,20 @@ export default function Register() {
     name: '',
     email: '',
     phone: '',
-    password: '',
     entranceExam: 'MHT CET-PCM',
     percentile: '',
     category: 'OPEN',
   });
   const [loading, setLoading] = useState(false);
 
-  const { register } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (!/^\d{10}$/.test(form.phone)) {
-      toast.error('Please enter a valid 10-digit mobile number.');
+    if (!form.name.trim()) {
+      toast.error('Please enter your full name.');
       return;
     }
-    if (form.password.length < 6 || form.password.length > 10) {
-      toast.error('Password must be between 6 and 10 characters.');
+    if (!/^\d{10}$/.test(form.phone)) {
+      toast.error('Please enter a valid 10-digit mobile number.');
       return;
     }
     const numericPercentile = Number(form.percentile);
@@ -68,31 +61,19 @@ export default function Register() {
       return;
     }
     setLoading(true);
-    try {
-      const user = await register({
-        ...form,
-        percentile: numericPercentile,
-      });
-      toast.success(`Account created! Welcome, ${user.name}.`);
-      navigate('/college-predictor', { replace: true });
-    } catch (err) {
-      toast.error(extractErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    window.location.assign(PREDICTOR_EXTERNAL_URL);
   };
 
   return (
     <div className="min-h-[82vh] bg-gradient-to-b from-[#06142e] via-[#0b224b] to-[#f4f8ff] px-4 py-14">
       <div className="mx-auto max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl">
-        <BackendNoticeBanner feature="Student account registration" />
         <div className="text-center">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#091228] ring-2 ring-sky-400/80 shadow-lg shadow-sky-500/20 overflow-hidden">
             <img src="/images/nextorbit-logo.png" alt="NextOrbit" className="h-full w-full object-cover" />
           </div>
-          <h1 className="mt-4 text-2xl font-extrabold text-[#071734]">Create Your Account</h1>
+          <h1 className="mt-4 text-2xl font-extrabold text-[#071734]">Enter Student Details</h1>
           <p className="mt-1 text-xs text-slate-500">
-            Start predicting eligible colleges, saving shortlists, and tracking your documents.
+            Complete the required details to open the College Predictor. This form does not create or save an account.
           </p>
         </div>
 
@@ -137,22 +118,6 @@ export default function Register() {
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: sanitizePhoneInput(e.target.value) }))}
               placeholder="10-digit mobile number"
-              className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-slate-700">
-              Password *
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              maxLength={10}
-              value={form.password}
-              onChange={(e) => setForm((p) => ({ ...p, password: e.target.value.slice(0, 10) }))}
-              placeholder="Create a strong password"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
             />
           </div>
@@ -213,16 +178,9 @@ export default function Register() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d75ff] py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            Create Account
+            Continue to Predictor
           </button>
         </form>
-
-        <p className="mt-6 text-center text-xs text-slate-600">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-blue-600 hover:underline">
-            Sign In
-          </Link>
-        </p>
       </div>
     </div>
   );

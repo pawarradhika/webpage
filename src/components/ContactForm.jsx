@@ -15,7 +15,10 @@ export default function ContactForm({ defaultSubject = '', onSuccess }) {
   const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const value = e.target.name === 'phone'
+      ? e.target.value.replace(/\D/g, '').slice(0, 10)
+      : e.target.value;
+    setForm((prev) => ({ ...prev, [e.target.name]: value }));
   };
 
   const handleSubmit = async (e) => {
@@ -81,6 +84,10 @@ export default function ContactForm({ defaultSubject = '', onSuccess }) {
           </label>
           <input
             type="tel"
+            inputMode="numeric"
+            maxLength={10}
+            pattern="\d{10}"
+            title="Enter a valid 10-digit mobile number"
             name="phone"
             value={form.phone}
             onChange={handleChange}
